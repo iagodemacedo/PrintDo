@@ -26,7 +26,6 @@ SAMPLE_TASK = Things3Task(
     due_date="February 15, 2025",
     tags=["work", "urgent"],
     project="Quarterly Review",
-    status="open",
 )
 
 

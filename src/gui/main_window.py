@@ -7,10 +7,7 @@ import Foundation
 import objc
 
 from ..task_card_generator.html_generator import create_task_image_from_html
-from ..task_card_generator.print_log import PrintLog
 from ..task_card_generator.printer import print_to_thermal_printer
-from ..task_card_generator.template_engine import TemplateEngine
-from ..task_card_generator.things3_service import Things3Service
 
 
 class TaskRowView(AppKit.NSView):

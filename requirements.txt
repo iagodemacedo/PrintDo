@@ -1,7 +1,5 @@
 rumps
 Jinja2
 Pillow
-python-dotenv
-pydantic
 pyobjc-framework-WebKit
 pyobjc-framework-Cocoa

@@ -17,8 +17,6 @@ class Things3Task:
     due_date: Optional[str] = None
     tags: List[str] = field(default_factory=list)
     project: Optional[str] = None
-    status: str = "open"
-    creation_date: Optional[str] = None
 
 
 class Things3Service:
@@ -49,7 +47,6 @@ tell application "Things3"
         set tid to id of t
         set tname to name of t
         set tnotes to notes of t
-        set tstatus to status of t as string
         try
             set tdue to due date of t as string
         on error
@@ -61,12 +58,7 @@ tell application "Things3"
             set tproject to ""
         end try
         set ttags to tag names of t
-        try
-            set tcreated to creation date of t as string
-        on error
-            set tcreated to ""
-        end try
-        set output to output & tid & "|||" & tname & "|||" & tnotes & "|||" & tdue & "|||" & tproject & "|||" & ttags & "|||" & tstatus & "|||" & tcreated & "|||TASK|||"
+        set output to output & tid & "|||" & tname & "|||" & tnotes & "|||" & tdue & "|||" & tproject & "|||" & ttags & "|||TASK|||"
     end repeat
     return output
 end tell
@@ -114,8 +106,8 @@ end tell
             if not block:
                 continue
             parts = block.split(self.FIELD_SEP)
-            if len(parts) >= 7:
-                tags_str = parts[5].strip() if len(parts) > 5 else ""
+            if len(parts) >= 6:
+                tags_str = parts[5].strip()
                 tags = [t.strip() for t in tags_str.split(",") if t.strip()]
                 tasks.append(
                     Things3Task(
@@ -125,18 +117,6 @@ end tell
                         due_date=self._format_date(parts[3].strip()) or None,
                         project=parts[4].strip() or None,
                         tags=tags,
-                        status=parts[6].strip(),
-                        creation_date=parts[7].strip() or None if len(parts) > 7 else None,
                     )
                 )
         return tasks
-
-    def is_available(self) -> bool:
-        """Check if Things 3 is installed."""
-        try:
-            self._run_applescript(
-                'tell application "System Events" to return exists application process "Things3"'
-            )
-            return True
-        except (RuntimeError, subprocess.TimeoutExpired):
-            return False
