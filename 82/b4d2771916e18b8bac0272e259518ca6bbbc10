@@ -1,0 +1,20 @@
+src/gui/settings_window.py
+  s_11e516d5a1a0ba::t_60061781e85628 8,10,32,38,42,50-95,188-199,209-220,226,231-232
+  s_11e516d5a1a0ba::t_8c48e56c9b8048 233
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "82b4d2771916e18b8bac0272e259518ca6bbbc10",
+  "prompts": {},
+  "sessions": {
+    "s_11e516d5a1a0ba": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a265a1-1104-7230-be09-990f478e87d6",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "iago <212751168+iagodemacedo@users.noreply.github.com>"
+    }
+  }
+}
