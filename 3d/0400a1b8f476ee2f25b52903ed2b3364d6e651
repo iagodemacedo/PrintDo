@@ -1,0 +1,25 @@
+src/gui/menu_bar.py
+  s_11e516d5a1a0ba::t_e19ea066b3c860 77,118,126
+src/gui/main_window.py
+  s_11e516d5a1a0ba::t_e19ea066b3c860 266,275,305
+tests/test_print_log.py
+  s_11e516d5a1a0ba::t_e19ea066b3c860 1-53
+src/task_card_generator/print_log.py
+  s_11e516d5a1a0ba::t_e19ea066b3c860 5,11,25-46,48-53,55-61,63-65,68-69,72-75,78-82
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3d0400a1b8f476ee2f25b52903ed2b3364d6e651",
+  "prompts": {},
+  "sessions": {
+    "s_11e516d5a1a0ba": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a265a1-1104-7230-be09-990f478e87d6",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "iago <212751168+iagodemacedo@users.noreply.github.com>"
+    }
+  }
+}
