@@ -198,25 +198,19 @@ class TemplateEngine:
 
     def __init__(self, custom_template_path: str = None):
         self.custom_template_path = custom_template_path
-        self._setup_env()
 
     @staticmethod
     def _custom_html_path():
         return os.path.join(CUSTOM_TEMPLATES_DIR, "custom.html")
 
-    def _setup_env(self):
-        """Configure the Jinja2 environment, preferring custom template."""
+    def _template_environment(self):
         path = self.custom_template_path or self._custom_html_path()
         if os.path.isfile(path):
-            self.env = Environment(
-                loader=FileSystemLoader(os.path.dirname(path))
+            return (
+                Environment(loader=FileSystemLoader(os.path.dirname(path))),
+                os.path.basename(path),
             )
-            self.template_name = os.path.basename(path)
-        else:
-            self.env = Environment(
-                loader=FileSystemLoader(self.BUILTIN_DIR)
-            )
-            self.template_name = "default.html"
+        return Environment(loader=FileSystemLoader(self.BUILTIN_DIR)), "default.html"
 
     def get_style(self) -> dict:
         """Return the saved style dict (with defaults filled in)."""
@@ -240,8 +234,8 @@ class TemplateEngine:
         Re-checks for custom.html each time so edits from the
         template editor take effect without restarting.
         """
-        self._setup_env()
-        template = self.env.get_template(self.template_name)
+        env, name = self._template_environment()
+        template = env.get_template(name)
         return template.render(task=task)
 
     def render_from_string(self, template_str: str, task) -> str:
@@ -252,7 +246,8 @@ class TemplateEngine:
 
     def get_template_source(self) -> str:
         """Return the current template source for editing."""
-        source, _, _ = self.env.loader.get_source(self.env, self.template_name)
+        env, name = self._template_environment()
+        source, _, _ = env.loader.get_source(env, name)
         return source
 
     def get_default_template_source(self) -> str:

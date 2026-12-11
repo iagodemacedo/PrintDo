@@ -4,6 +4,7 @@ import AppKit
 import Foundation
 import objc
 
+from ..task_card_generator.config import DEFAULT_POLL_INTERVAL
 from ..task_card_generator.printer import list_printers
 
 
@@ -74,7 +75,9 @@ class SettingsWindowController(AppKit.NSObject):
         content.addSubview_(interval_label)
 
         y -= 30
-        current_interval = int(self.print_log.get_setting("poll_interval", "60"))
+        current_interval = int(
+            self.print_log.get_setting("poll_interval", str(DEFAULT_POLL_INTERVAL))
+        )
 
         self.interval_slider = AppKit.NSSlider.alloc().initWithFrame_(
             Foundation.NSMakeRect(20, y, 300, 24)
@@ -148,9 +151,7 @@ class SettingsWindowController(AppKit.NSObject):
         self.print_log.set_setting("printer_name", printer)
         self.print_log.set_setting("poll_interval", str(interval))
 
-        self.app_ref.printer_name = printer
-        self.app_ref.poll_interval = interval
-
+        self.app_ref.restart_polling()
         self.window.close()
 
     @objc.python_method
