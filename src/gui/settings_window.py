@@ -76,6 +76,7 @@ class SettingsWindowController(AppKit.NSObject):
             Foundation.NSMakeRect(20, y, 360, 24)
         )
         self.token_field.setAccessibilityLabel_("Todoist API token:")
+        self.token_field.setDelegate_(self)
         self.token_field.setPlaceholderString_(
             "Saved in Keychain" if read_todoist_token() else "Paste your API token"
         )
@@ -192,6 +193,9 @@ class SettingsWindowController(AppKit.NSObject):
     def sourceChanged_(self, sender):
         source_key = sender.selectedItem().representedObject()
         self.token_field.setEnabled_(source_key == "todoist")
+        self.error_label.setStringValue_("")
+
+    def controlTextDidChange_(self, notification):
         self.error_label.setStringValue_("")
 
     def sliderChanged_(self, sender):

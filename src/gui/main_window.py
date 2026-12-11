@@ -281,13 +281,11 @@ class MainWindowController(AppKit.NSObject):
             row.removeFromSuperview()
         self.task_rows.clear()
 
-        total_height = len(self.tasks) * 52
-        self.list_view.setFrameSize_(
-            Foundation.NSMakeSize(480, max(total_height, 490))
-        )
+        height = max(len(self.tasks) * 52, 490)
+        self.list_view.setFrameSize_(Foundation.NSMakeSize(480, height))
 
         for i, task in enumerate(self.tasks):
-            y = total_height - (i + 1) * 52
+            y = height - (i + 1) * 52
             row = TaskRowView.alloc().initWithTask_printed_(
                 task, task.key in printed_keys
             )
