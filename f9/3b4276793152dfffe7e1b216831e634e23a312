@@ -1,0 +1,23 @@
+src/task_card_generator/printing.py
+  s_fe30a4e83d6fb6::t_ff2863cc9f5795 39-41
+src/task_card_generator/template_engine.py
+  s_fe30a4e83d6fb6::t_ff2863cc9f5795 204,230,242
+src/task_card_generator/tasks.py
+  s_fe30a4e83d6fb6::t_a237826c7c8ac6 32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f93b4276793152dfffe7e1b216831e634e23a312",
+  "prompts": {},
+  "sessions": {
+    "s_fe30a4e83d6fb6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1e52a168-400c-4696-9f4e-2348888f8e20",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "iago <212751168+iagodemacedo@users.noreply.github.com>"
+    }
+  }
+}
