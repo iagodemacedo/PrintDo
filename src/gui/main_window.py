@@ -8,6 +8,7 @@ import objc
 
 from ..task_card_generator.html_generator import create_task_image_from_html
 from ..task_card_generator.printer import print_to_thermal_printer
+from ..task_card_generator.tasks import TaskSourceError, source_from_settings
 
 
 class TaskRowView(AppKit.NSView):
@@ -70,7 +71,7 @@ class MainWindowController(AppKit.NSObject):
         if self is None:
             return None
 
-        self.things3, self.template_engine, self.print_log, self.printer_name = services
+        self.template_engine, self.print_log, self.printer_name = services
         self.tasks = []
         self.task_rows = []
         self.previewWindows = []
@@ -253,8 +254,8 @@ class MainWindowController(AppKit.NSObject):
         self.task_rows.clear()
 
         try:
-            self.tasks = self.things3.get_today_tasks()
-        except RuntimeError as e:
+            self.tasks = source_from_settings(self.print_log).today()
+        except TaskSourceError as e:
             self.statusLabel.setStringValue_(f"Error: {e}")
             return
 
@@ -272,7 +273,7 @@ class MainWindowController(AppKit.NSObject):
         for i, task in enumerate(self.tasks):
             y = total_height - (i + 1) * 52
             row = TaskRowView.alloc().initWithTask_printed_(
-                task, f"things:{task.id}" in printed_keys
+                task, task.key in printed_keys
             )
             row.setFrame_(Foundation.NSMakeRect(0, y, 460, 52))
             self.list_view.addSubview_(row)
@@ -302,7 +303,7 @@ class MainWindowController(AppKit.NSObject):
                         image_path, self.printer_name,
                         top_margin=top_m, bottom_margin=bot_m,
                     )
-                    self.print_log.mark_printed(f"things:{task.id}", task.name)
+                    self.print_log.mark_printed(task.key, task.name)
                     count += 1
                     # Give the printer time to process before next job
                     if count < len(tasks):
@@ -344,10 +345,10 @@ class MainWindowController(AppKit.NSObject):
         AppKit.NSApp.activateIgnoringOtherApps_(True)
 
 
-def open_main_window(things3, template_engine, print_log, printer_name):
+def open_main_window(template_engine, print_log, printer_name):
     """Open the main window. Must be called on the main thread."""
     controller = MainWindowController.alloc().initWithServices_(
-        (things3, template_engine, print_log, printer_name)
+        (template_engine, print_log, printer_name)
     )
     controller.show()
     return controller

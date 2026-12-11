@@ -192,7 +192,7 @@ def generate_template_from_blocks(config):
 # ---------------------------------------------------------------------------
 
 class TemplateEngine:
-    """Render Things 3 tasks into HTML using Jinja2 templates."""
+    """Render tasks into HTML using Jinja2 templates."""
 
     BUILTIN_DIR = os.path.join(os.path.dirname(__file__), "templates")
 
@@ -235,7 +235,7 @@ class TemplateEngine:
         return s.get("top_margin", 0), s.get("bottom_margin", 2)
 
     def render(self, task) -> str:
-        """Render a Things3Task (or dict) into HTML string.
+        """Render a Task (or dict) into HTML.
 
         Re-checks for custom.html each time so edits from the
         template editor take effect without restarting.

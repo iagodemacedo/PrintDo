@@ -7,15 +7,14 @@ import rumps
 from ..task_card_generator.html_generator import create_task_image_from_html
 from ..task_card_generator.print_log import PrintLog
 from ..task_card_generator.printer import print_to_thermal_printer
+from ..task_card_generator.tasks import source_from_settings
 from ..task_card_generator.template_engine import TemplateEngine
-from ..task_card_generator.things3_service import Things3Service
 
 
 class PrintDoApp(rumps.App):
     def __init__(self):
         super().__init__("PrintDo", quit_button="Quit")
 
-        self.things3 = Things3Service()
         self.print_log = PrintLog()
         self.template_engine = TemplateEngine()
         self.polling = False
@@ -45,7 +44,7 @@ class PrintDoApp(rumps.App):
         from .main_window import open_main_window
 
         controller = open_main_window(
-            self.things3, self.template_engine, self.print_log, self.printer_name
+            self.template_engine, self.print_log, self.printer_name
         )
         self._window_refs.append(controller)
 
@@ -56,7 +55,7 @@ class PrintDoApp(rumps.App):
         import time
 
         try:
-            tasks = self.things3.get_today_tasks()
+            tasks = source_from_settings(self.print_log).today()
             if not tasks:
                 rumps.notification("PrintDo", "", "No tasks in Today.")
                 return
@@ -74,7 +73,7 @@ class PrintDoApp(rumps.App):
                             image_path, self.printer_name,
                             top_margin=top_m, bottom_margin=bot_m,
                         )
-                        self.print_log.mark_printed(f"things:{task.id}", task.name)
+                        self.print_log.mark_printed(task.key, task.name)
                         count += 1
                         if count < len(tasks):
                             time.sleep(2)
@@ -109,13 +108,13 @@ class PrintDoApp(rumps.App):
 
     def _poll_once(self):
         try:
-            tasks = self.things3.get_today_tasks()
+            tasks = source_from_settings(self.print_log).today()
             printed_count = 0
             width = self.template_engine.get_render_width()
             scale = self.template_engine.get_print_scale()
             top_m, bot_m = self.template_engine.get_margins()
             for task in tasks:
-                if not self.print_log.is_printed(f"things:{task.id}"):
+                if not self.print_log.is_printed(task.key):
                     html = self.template_engine.render(task)
                     image_path = create_task_image_from_html(html, width=width, scale=scale)
                     if image_path:
@@ -123,7 +122,7 @@ class PrintDoApp(rumps.App):
                             image_path, self.printer_name,
                             top_margin=top_m, bottom_margin=bot_m,
                         )
-                        self.print_log.mark_printed(f"things:{task.id}", task.name)
+                        self.print_log.mark_printed(task.key, task.name)
                         printed_count += 1
             if printed_count:
                 rumps.notification(
