@@ -2,12 +2,13 @@
 
 import os
 import sqlite3
+from contextlib import closing
 from datetime import datetime
 from typing import Optional, Set
 
 
 class PrintLog:
-    """Track printed task IDs and store app settings."""
+    """Track printed task keys and store app settings."""
 
     def __init__(self, db_path: Optional[str] = None):
         if db_path is None:
@@ -18,60 +19,64 @@ class PrintLog:
             db_path = os.path.join(app_support, "printdo.db")
 
         self.db_path = db_path
-        self.conn = sqlite3.connect(db_path)
         self._create_tables()
 
     def _create_tables(self):
-        self.conn.execute("""
-            CREATE TABLE IF NOT EXISTS printed_tasks (
-                things3_id TEXT PRIMARY KEY,
-                task_name TEXT,
-                printed_at TEXT NOT NULL
+        with closing(sqlite3.connect(self.db_path)) as conn, conn:
+            # Keep the schema rename and key rewrite in the same transaction.
+            conn.execute("BEGIN IMMEDIATE")
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS printed_tasks (
+                    task_key TEXT PRIMARY KEY,
+                    task_name TEXT,
+                    printed_at TEXT NOT NULL
+                )
+            """)
+            columns = conn.execute("PRAGMA table_info(printed_tasks)")
+            if any(column[1] == "things3_id" for column in columns):
+                conn.execute(
+                    "ALTER TABLE printed_tasks RENAME COLUMN things3_id TO task_key"
+                )
+                conn.execute("UPDATE printed_tasks SET task_key = 'things:' || task_key")
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS settings (
+                    key TEXT PRIMARY KEY,
+                    value TEXT
+                )
+            """)
+
+    def is_printed(self, key: str) -> bool:
+        with closing(sqlite3.connect(self.db_path)) as conn:
+            cur = conn.execute(
+                "SELECT 1 FROM printed_tasks WHERE task_key = ?", (key,)
             )
-        """)
-        self.conn.execute("""
-            CREATE TABLE IF NOT EXISTS settings (
-                key TEXT PRIMARY KEY,
-                value TEXT
+            return cur.fetchone() is not None
+
+    def mark_printed(self, key: str, name: str):
+        with closing(sqlite3.connect(self.db_path)) as conn, conn:
+            conn.execute(
+                "INSERT OR REPLACE INTO printed_tasks (task_key, task_name, printed_at) "
+                "VALUES (?, ?, ?)",
+                (key, name, datetime.now().isoformat()),
             )
-        """)
-        self.conn.commit()
 
-    def is_printed(self, things3_id: str) -> bool:
-        cur = self.conn.execute(
-            "SELECT 1 FROM printed_tasks WHERE things3_id = ?",
-            (things3_id,),
-        )
-        return cur.fetchone() is not None
-
-    def mark_printed(self, things3_id: str, task_name: str):
-        self.conn.execute(
-            "INSERT OR REPLACE INTO printed_tasks (things3_id, task_name, printed_at) VALUES (?, ?, ?)",
-            (things3_id, task_name, datetime.now().isoformat()),
-        )
-        self.conn.commit()
-
-    def get_printed_ids(self) -> Set[str]:
-        cur = self.conn.execute("SELECT things3_id FROM printed_tasks")
-        return {row[0] for row in cur.fetchall()}
+    def get_printed_keys(self) -> Set[str]:
+        with closing(sqlite3.connect(self.db_path)) as conn:
+            return {row[0] for row in conn.execute("SELECT task_key FROM printed_tasks")}
 
     def clear_history(self):
-        self.conn.execute("DELETE FROM printed_tasks")
-        self.conn.commit()
+        with closing(sqlite3.connect(self.db_path)) as conn, conn:
+            conn.execute("DELETE FROM printed_tasks")
 
     def get_setting(self, key: str, default: Optional[str] = None) -> Optional[str]:
-        cur = self.conn.execute(
-            "SELECT value FROM settings WHERE key = ?", (key,)
-        )
-        row = cur.fetchone()
-        return row[0] if row else default
+        with closing(sqlite3.connect(self.db_path)) as conn:
+            cur = conn.execute("SELECT value FROM settings WHERE key = ?", (key,))
+            row = cur.fetchone()
+            return row[0] if row else default
 
     def set_setting(self, key: str, value: str):
-        self.conn.execute(
-            "INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)",
-            (key, value),
-        )
-        self.conn.commit()
-
-    def close(self):
-        self.conn.close()
+        with closing(sqlite3.connect(self.db_path)) as conn, conn:
+            conn.execute(
+                "INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)",
+                (key, value),
+            )

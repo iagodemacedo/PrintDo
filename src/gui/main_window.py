@@ -263,7 +263,7 @@ class MainWindowController(AppKit.NSObject):
             self.list_view.setFrameSize_(Foundation.NSMakeSize(480, 490))
             return
 
-        printed_ids = self.print_log.get_printed_ids()
+        printed_keys = self.print_log.get_printed_keys()
         total_height = len(self.tasks) * 52
         self.list_view.setFrameSize_(
             Foundation.NSMakeSize(480, max(total_height, 490))
@@ -272,7 +272,7 @@ class MainWindowController(AppKit.NSObject):
         for i, task in enumerate(self.tasks):
             y = total_height - (i + 1) * 52
             row = TaskRowView.alloc().initWithTask_printed_(
-                task, task.id in printed_ids
+                task, f"things:{task.id}" in printed_keys
             )
             row.setFrame_(Foundation.NSMakeRect(0, y, 460, 52))
             self.list_view.addSubview_(row)
@@ -302,7 +302,7 @@ class MainWindowController(AppKit.NSObject):
                         image_path, self.printer_name,
                         top_margin=top_m, bottom_margin=bot_m,
                     )
-                    self.print_log.mark_printed(task.id, task.name)
+                    self.print_log.mark_printed(f"things:{task.id}", task.name)
                     count += 1
                     # Give the printer time to process before next job
                     if count < len(tasks):

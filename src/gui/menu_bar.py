@@ -74,7 +74,7 @@ class PrintDoApp(rumps.App):
                             image_path, self.printer_name,
                             top_margin=top_m, bottom_margin=bot_m,
                         )
-                        self.print_log.mark_printed(task.id, task.name)
+                        self.print_log.mark_printed(f"things:{task.id}", task.name)
                         count += 1
                         if count < len(tasks):
                             time.sleep(2)
@@ -115,7 +115,7 @@ class PrintDoApp(rumps.App):
             scale = self.template_engine.get_print_scale()
             top_m, bot_m = self.template_engine.get_margins()
             for task in tasks:
-                if not self.print_log.is_printed(task.id):
+                if not self.print_log.is_printed(f"things:{task.id}"):
                     html = self.template_engine.render(task)
                     image_path = create_task_image_from_html(html, width=width, scale=scale)
                     if image_path:
@@ -123,7 +123,7 @@ class PrintDoApp(rumps.App):
                             image_path, self.printer_name,
                             top_margin=top_m, bottom_margin=bot_m,
                         )
-                        self.print_log.mark_printed(task.id, task.name)
+                        self.print_log.mark_printed(f"things:{task.id}", task.name)
                         printed_count += 1
             if printed_count:
                 rumps.notification(
