@@ -1,0 +1,19 @@
+src/task_card_generator/things3_service.py
+  s_11e516d5a1a0ba::t_4d83e4d9ba008f 61,109-110
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9e11c9bec46cbf2f07cb36821163f52b670bf7ac",
+  "prompts": {},
+  "sessions": {
+    "s_11e516d5a1a0ba": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a265a1-1104-7230-be09-990f478e87d6",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "iago <212751168+iagodemacedo@users.noreply.github.com>"
+    }
+  }
+}
