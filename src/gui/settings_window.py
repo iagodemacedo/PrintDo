@@ -5,7 +5,9 @@ import Foundation
 import objc
 
 from ..task_card_generator.config import DEFAULT_POLL_INTERVAL
+from ..task_card_generator.keychain import read_todoist_token, save_todoist_token
 from ..task_card_generator.printer import list_printers
+from ..task_card_generator.tasks import DEFAULT_SOURCE, SOURCES
 
 
 class SettingsWindowController(AppKit.NSObject):
@@ -27,22 +29,69 @@ class SettingsWindowController(AppKit.NSObject):
             | AppKit.NSWindowStyleMaskClosable
         )
         self.window = AppKit.NSWindow.alloc().initWithContentRect_styleMask_backing_defer_(
-            Foundation.NSMakeRect(300, 300, 400, 320),
+            Foundation.NSMakeRect(300, 300, 400, 500),
             style,
             AppKit.NSBackingStoreBuffered,
             False,
         )
         self.window.setTitle_("PrintDo Settings")
+        self.window.setDelegate_(self)
         self.window.center()
 
         content = self.window.contentView()
-        y = 260
+        y = 440
 
         # Title
         title = AppKit.NSTextField.labelWithString_("Settings")
         title.setFont_(AppKit.NSFont.boldSystemFontOfSize_(20))
         title.setFrame_(Foundation.NSMakeRect(20, y, 200, 28))
         content.addSubview_(title)
+
+        y -= 36
+        source_label = AppKit.NSTextField.labelWithString_("Tasks from:")
+        source_label.setFont_(AppKit.NSFont.boldSystemFontOfSize_(13))
+        source_label.setFrame_(Foundation.NSMakeRect(20, y, 160, 20))
+        content.addSubview_(source_label)
+
+        y -= 27
+        self.source_popup = AppKit.NSPopUpButton.alloc().initWithFrame_pullsDown_(
+            Foundation.NSMakeRect(20, y, 360, 26), False
+        )
+        for key, source in SOURCES.items():
+            self.source_popup.addItemWithTitle_(source.label)
+            self.source_popup.itemWithTitle_(source.label).setRepresentedObject_(key)
+        source_key = self.print_log.get_setting("task_source")
+        selected_source = SOURCES.get(source_key, SOURCES[DEFAULT_SOURCE])
+        self.source_popup.selectItemWithTitle_(selected_source.label)
+        self.source_popup.setAccessibilityLabel_("Tasks from:")
+        self.source_popup.setTarget_(self)
+        self.source_popup.setAction_(objc.selector(self.sourceChanged_, signature=b"v@:@"))
+        content.addSubview_(self.source_popup)
+
+        y -= 36
+        token_label = AppKit.NSTextField.labelWithString_("Todoist API token:")
+        token_label.setFont_(AppKit.NSFont.boldSystemFontOfSize_(13))
+        token_label.setFrame_(Foundation.NSMakeRect(20, y, 220, 20))
+        content.addSubview_(token_label)
+
+        y -= 25
+        self.token_field = AppKit.NSSecureTextField.alloc().initWithFrame_(
+            Foundation.NSMakeRect(20, y, 360, 24)
+        )
+        self.token_field.setAccessibilityLabel_("Todoist API token:")
+        self.token_field.setPlaceholderString_(
+            "Saved in Keychain" if read_todoist_token() else "Paste your API token"
+        )
+        content.addSubview_(self.token_field)
+
+        y -= 21
+        token_hint = AppKit.NSTextField.labelWithString_(
+            "Todoist → Settings → Integrations → Developer"
+        )
+        token_hint.setFont_(AppKit.NSFont.systemFontOfSize_(11))
+        token_hint.setTextColor_(AppKit.NSColor.secondaryLabelColor())
+        token_hint.setFrame_(Foundation.NSMakeRect(20, y, 360, 16))
+        content.addSubview_(token_hint)
 
         # Printer
         y -= 40
@@ -136,6 +185,18 @@ class SettingsWindowController(AppKit.NSObject):
         )
         content.addSubview_(save_btn)
 
+        self.error_label = AppKit.NSTextField.labelWithString_("")
+        self.error_label.setFont_(AppKit.NSFont.systemFontOfSize_(11))
+        self.error_label.setTextColor_(AppKit.NSColor.systemRedColor())
+        self.error_label.setFrame_(Foundation.NSMakeRect(20, y - 22, 360, 16))
+        content.addSubview_(self.error_label)
+        self.sourceChanged_(self.source_popup)
+
+    def sourceChanged_(self, sender):
+        source_key = sender.selectedItem().representedObject()
+        self.token_field.setEnabled_(source_key == "todoist")
+        self.error_label.setStringValue_("")
+
     def sliderChanged_(self, sender):
         val = int(sender.integerValue())
         self.interval_value_label.setStringValue_(f"{val}s")
@@ -145,14 +206,30 @@ class SettingsWindowController(AppKit.NSObject):
         self.history_status.setStringValue_("Cleared.")
 
     def saveClicked_(self, sender):
+        source_key = self.source_popup.selectedItem().representedObject()
+        token = self.token_field.stringValue()
+        if token:
+            try:
+                save_todoist_token(token)
+            except (ValueError, RuntimeError) as error:
+                self.error_label.setStringValue_(str(error))
+                return
+        elif source_key == "todoist" and not read_todoist_token():
+            self.error_label.setStringValue_("Paste your Todoist API token to use Todoist.")
+            return
+
         printer = self.printer_popup.titleOfSelectedItem()
         interval = int(self.interval_slider.integerValue())
 
         self.print_log.set_setting("printer_name", printer)
         self.print_log.set_setting("poll_interval", str(interval))
+        self.print_log.set_setting("task_source", source_key)
 
         self.app_ref.restart_polling()
         self.window.close()
+
+    def windowWillClose_(self, notification):
+        self.token_field.setStringValue_("")
 
     @objc.python_method
     def show(self):
