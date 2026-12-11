@@ -1,0 +1,33 @@
+src/task_card_generator/template_engine.py
+  s_11e516d5a1a0ba::t_17d899cd69cfbe 195,238
+src/task_card_generator/things.py
+  s_11e516d5a1a0ba::t_17d899cd69cfbe 1,4-5,7-8,11-13,21-22,24-30,32,37,45-68,70-72,74-96
+src/gui/template_editor.py
+  s_11e516d5a1a0ba::t_17d899cd69cfbe 6,15,23-24,28-29
+src/task_card_generator/tasks.py
+  s_11e516d5a1a0ba::t_17d899cd69cfbe 1-56
+src/gui/menu_bar.py
+  s_11e516d5a1a0ba::t_17d899cd69cfbe 10,47,58,76,111,117,125
+tests/test_things.py
+  s_11e516d5a1a0ba::t_17d899cd69cfbe 1-54
+src/task_card_generator/__init__.py
+  s_11e516d5a1a0ba::t_17d899cd69cfbe 1,5-6,13-14
+src/gui/main_window.py
+  s_11e516d5a1a0ba::t_17d899cd69cfbe 11,74,257-258,276,306,348,351
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "bbf37fc0af71ba4469439e9e86f2761f29efed0f",
+  "prompts": {},
+  "sessions": {
+    "s_11e516d5a1a0ba": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a265a1-1104-7230-be09-990f478e87d6",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "iago <212751168+iagodemacedo@users.noreply.github.com>"
+    }
+  }
+}
