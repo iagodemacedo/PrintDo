@@ -7,7 +7,7 @@ import objc
 from ..task_card_generator.config import DEFAULT_POLL_INTERVAL
 from ..task_card_generator.keychain import read_todoist_token, save_todoist_token
 from ..task_card_generator.printer import list_printers
-from ..task_card_generator.tasks import DEFAULT_SOURCE, SOURCES
+from ..task_card_generator.sources import DEFAULT_SOURCE, SOURCES
 
 
 class SettingsWindowController(AppKit.NSObject):

@@ -2,10 +2,9 @@
 
 import subprocess
 from datetime import date
-from typing import TYPE_CHECKING, List
+from typing import List
 
-if TYPE_CHECKING:
-    from .tasks import Task
+from .tasks import Task, TaskSourceError, format_due_date
 
 
 FIELD_SEP = "|||"
@@ -45,9 +44,7 @@ end tell
 class ThingsSource:
     label = "Things 3"
 
-    def today(self) -> List["Task"]:
-        from .tasks import TaskSourceError
-
+    def today(self) -> List[Task]:
         try:
             result = subprocess.run(
                 ["osascript", "-e", TODAY_SCRIPT],
@@ -72,9 +69,7 @@ class ThingsSource:
             raise TaskSourceError("Unexpected response from Things 3.") from None
 
 
-def _parse_tasks(raw: str) -> List["Task"]:
-    from .tasks import Task, format_due_date
-
+def _parse_tasks(raw: str) -> List[Task]:
     tasks = []
     for block in raw.split(TASK_SEP):
         if not block.strip():

@@ -14,7 +14,7 @@ PrintDo reads the Things 3 Today list through AppleScript or fetches today's and
 
 - **Menu bar app** — lives in the macOS menu bar, no Dock icon
 - **Task list window** — select and print individual tasks or all at once
-- **Auto-print.** Polls the selected source and prints unprinted tasks.
+- **Auto-print** — polls the selected task source and prints tasks that were not printed yet
 - **Drag-and-drop template editor** — reorder blocks (title, project, due date, tags, notes, separators), toggle visibility, adjust font sizes, margins, render width, and print quality
 - **High-resolution output** — renders at configurable scale (1x–3x) with DPI metadata for sharp prints at 203 DPI
 - **Print log** — tracks printed tasks (SQLite) to avoid duplicates during auto-print
@@ -96,11 +96,12 @@ src/
     editor_page.py                   # HTML/CSS/JS for drag-and-drop editor
     settings_window.py               # Settings window
   task_card_generator/
-    tasks.py                        # Shared task model and source registry
-    things.py                       # Things 3 AppleScript integration
-    todoist.py                      # Todoist API integration
-    keychain.py                     # Todoist API token storage
-    printing.py                     # Shared task printing pipeline
+    tasks.py                         # Task model shared by sources, templates, and print history
+    sources.py                       # Task sources offered in Settings
+    things.py                        # Things 3 AppleScript integration
+    todoist.py                       # Todoist API integration
+    keychain.py                      # Todoist API token in the macOS Keychain
+    printing.py                      # One print pipeline for every print action
     template_engine.py               # Jinja2 template + block system
     webkit_renderer.py               # HTML to PNG via WKWebView
     html_generator.py                # Rendering wrapper with DPI metadata

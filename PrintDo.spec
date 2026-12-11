@@ -23,6 +23,7 @@ a = Analysis(
         "src.task_card_generator.print_log",
         "src.task_card_generator.printer",
         "src.task_card_generator.printing",
+        "src.task_card_generator.sources",
         "src.task_card_generator.tasks",
         "src.task_card_generator.template_engine",
         "src.task_card_generator.things",

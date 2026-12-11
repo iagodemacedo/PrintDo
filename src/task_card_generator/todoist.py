@@ -4,13 +4,12 @@ import json
 import os
 import re
 from datetime import date
-from typing import TYPE_CHECKING, List, Optional
+from typing import List, Optional
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-if TYPE_CHECKING:
-    from .tasks import Task
+from .tasks import Task, TaskSourceError, format_due_date
 
 
 _MARKDOWN_LINK = re.compile(r"(?<!!)\[([^\]\n]*)\]\((?:[^()\n]|\([^()\n]*\))*\)")
@@ -32,9 +31,7 @@ class TodoistSource:
     def __init__(self, token: Optional[str]):
         self._token = token.strip() if token else None
 
-    def today(self) -> List["Task"]:
-        from .tasks import Task, TaskSourceError, format_due_date
-
+    def today(self) -> List[Task]:
         if not self._token:
             raise TaskSourceError("Add your Todoist API token in Settings.")
 

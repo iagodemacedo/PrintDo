@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 from datetime import date, datetime, time, timezone
-from typing import Dict, Optional, Tuple
+from typing import Optional, Tuple
 
 from Foundation import (
     NSDate,
@@ -13,10 +13,6 @@ from Foundation import (
     NSTimeZone,
 )
 from objc import autorelease_pool
-
-from .keychain import read_todoist_token
-from .things import ThingsSource
-from .todoist import TodoistSource
 
 
 @dataclass(frozen=True)
@@ -48,13 +44,3 @@ def format_due_date(d: date) -> str:
         formatter.setTimeStyle_(NSDateFormatterNoStyle)
         return formatter.stringFromDate_(NSDate.dateWithTimeIntervalSince1970_(timestamp))
 
-
-DEFAULT_SOURCE = "things"
-SOURCES: Dict[str, type] = {"things": ThingsSource, "todoist": TodoistSource}
-
-
-def source_from_settings(store):
-    source = SOURCES.get(store.get_setting("task_source"), SOURCES[DEFAULT_SOURCE])
-    if source is TodoistSource:
-        return source(read_todoist_token())
-    return source()

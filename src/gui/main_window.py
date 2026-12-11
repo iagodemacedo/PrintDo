@@ -9,7 +9,7 @@ from PyObjCTools.AppHelper import callAfter
 
 from ..task_card_generator.html_generator import create_task_image_from_html
 from ..task_card_generator.printing import print_tasks
-from ..task_card_generator.tasks import source_from_settings
+from ..task_card_generator.sources import source_from_settings
 
 
 class TaskRowView(AppKit.NSView):

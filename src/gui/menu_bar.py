@@ -8,7 +8,8 @@ import rumps
 from ..task_card_generator.config import DEFAULT_POLL_INTERVAL
 from ..task_card_generator.print_log import PrintLog
 from ..task_card_generator.printing import print_tasks
-from ..task_card_generator.tasks import TaskSourceError, source_from_settings
+from ..task_card_generator.sources import source_from_settings
+from ..task_card_generator.tasks import TaskSourceError
 from ..task_card_generator.template_engine import TemplateEngine
 
 
