@@ -10,6 +10,7 @@ from PyObjCTools.AppHelper import callAfter
 from ..task_card_generator.html_generator import create_task_image_from_html
 from ..task_card_generator.printing import print_tasks
 from ..task_card_generator.sources import source_from_settings
+from .windows import new_window
 
 
 class TaskRowView(AppKit.NSView):
@@ -90,13 +91,7 @@ class MainWindowController(AppKit.NSObject):
             | AppKit.NSWindowStyleMaskResizable
             | AppKit.NSWindowStyleMaskMiniaturizable
         )
-        self.window = AppKit.NSWindow.alloc().initWithContentRect_styleMask_backing_defer_(
-            Foundation.NSMakeRect(200, 200, 480, 600),
-            style,
-            AppKit.NSBackingStoreBuffered,
-            False,
-        )
-        self.window.setTitle_("PrintDo")
+        self.window = new_window(Foundation.NSMakeRect(200, 200, 480, 600), style, "PrintDo")
         self.window.setMinSize_(Foundation.NSMakeSize(400, 400))
         self.window.center()
 
@@ -229,13 +224,11 @@ class MainWindowController(AppKit.NSObject):
         style = (
             AppKit.NSWindowStyleMaskTitled | AppKit.NSWindowStyleMaskClosable
         )
-        preview_win = AppKit.NSWindow.alloc().initWithContentRect_styleMask_backing_defer_(
+        preview_win = new_window(
             Foundation.NSMakeRect(300, 200, size.width + 32, size.height + 32),
             style,
-            AppKit.NSBackingStoreBuffered,
-            False,
+            "Print Preview",
         )
-        preview_win.setTitle_("Print Preview")
         preview_win.center()
 
         img_view = AppKit.NSImageView.alloc().initWithFrame_(

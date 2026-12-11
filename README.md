@@ -95,6 +95,7 @@ src/
     template_editor.py               # Template editor window (WKWebView)
     editor_page.py                   # HTML/CSS/JS for drag-and-drop editor
     settings_window.py               # Settings window
+    windows.py                       # Window factory that keeps closed windows alive
   task_card_generator/
     tasks.py                         # Task model shared by sources, templates, and print history
     sources.py                       # Task sources offered in Settings

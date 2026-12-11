@@ -19,6 +19,7 @@ from ..task_card_generator.template_engine import (
     get_default_blocks_config,
 )
 from .editor_page import EDITOR_HTML
+from .windows import new_window
 
 SAMPLE_TASK = Task(
     source="sample",
@@ -60,15 +61,9 @@ class TemplateEditorController(AppKit.NSObject):
             | AppKit.NSWindowStyleMaskClosable
             | AppKit.NSWindowStyleMaskResizable
         )
-        self.window = (
-            AppKit.NSWindow.alloc().initWithContentRect_styleMask_backing_defer_(
-                Foundation.NSMakeRect(100, 100, 860, 600),
-                style,
-                AppKit.NSBackingStoreBuffered,
-                False,
-            )
+        self.window = new_window(
+            Foundation.NSMakeRect(100, 100, 860, 600), style, "PrintDo - Template Editor"
         )
-        self.window.setTitle_("PrintDo - Template Editor")
         self.window.setMinSize_(Foundation.NSMakeSize(700, 450))
         self.window.center()
 

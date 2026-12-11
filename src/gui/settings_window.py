@@ -8,6 +8,7 @@ from ..task_card_generator.config import DEFAULT_POLL_INTERVAL
 from ..task_card_generator.keychain import read_todoist_token, save_todoist_token
 from ..task_card_generator.printer import list_printers
 from ..task_card_generator.sources import DEFAULT_SOURCE, SOURCES
+from .windows import new_window
 
 
 class SettingsWindowController(AppKit.NSObject):
@@ -28,13 +29,9 @@ class SettingsWindowController(AppKit.NSObject):
             AppKit.NSWindowStyleMaskTitled
             | AppKit.NSWindowStyleMaskClosable
         )
-        self.window = AppKit.NSWindow.alloc().initWithContentRect_styleMask_backing_defer_(
-            Foundation.NSMakeRect(300, 300, 400, 500),
-            style,
-            AppKit.NSBackingStoreBuffered,
-            False,
+        self.window = new_window(
+            Foundation.NSMakeRect(300, 300, 400, 500), style, "PrintDo Settings"
         )
-        self.window.setTitle_("PrintDo Settings")
         self.window.setDelegate_(self)
         self.window.center()
 

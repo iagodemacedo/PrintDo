@@ -38,6 +38,7 @@ OPTIONS = {
         "src.gui.menu_bar",
         "src.gui.template_editor",
         "src.gui.settings_window",
+        "src.gui.windows",
         "src.task_card_generator",
         "src.task_card_generator.config",
         "src.task_card_generator.html_generator",
