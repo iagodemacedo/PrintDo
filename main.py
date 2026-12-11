@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PrintDo - Print your Things 3 tasks on a thermal printer."""
+"""Entry point for PrintDo."""
 
 import AppKit
 
