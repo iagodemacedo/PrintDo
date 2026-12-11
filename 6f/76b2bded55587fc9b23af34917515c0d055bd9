@@ -1,0 +1,31 @@
+src/gui/windows.py
+  s_fe30a4e83d6fb6::t_50c0cd7eb439d6 1-14
+PrintDo.spec
+  s_fe30a4e83d6fb6::t_50c0cd7eb439d6 19
+src/gui/template_editor.py
+  s_fe30a4e83d6fb6::t_50c0cd7eb439d6 22,64-65
+src/gui/settings_window.py
+  s_fe30a4e83d6fb6::t_50c0cd7eb439d6 11,32-33
+setup.py
+  s_fe30a4e83d6fb6::t_50c0cd7eb439d6 41
+src/gui/main_window.py
+  s_fe30a4e83d6fb6::t_50c0cd7eb439d6 13,94,227,230
+README.md
+  s_fe30a4e83d6fb6::t_1617b43760e6eb 98
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6f76b2bded55587fc9b23af34917515c0d055bd9",
+  "prompts": {},
+  "sessions": {
+    "s_fe30a4e83d6fb6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1e52a168-400c-4696-9f4e-2348888f8e20",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "iago <212751168+iagodemacedo@users.noreply.github.com>"
+    }
+  }
+}
