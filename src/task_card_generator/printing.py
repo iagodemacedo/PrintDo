@@ -1,5 +1,3 @@
-"""Serialize task batches sent to the thermal printer."""
-
 import threading
 import time
 from dataclasses import dataclass
@@ -37,9 +35,10 @@ def print_tasks(
 ) -> PrintReport:
     global _next_job_at
 
-    # WebKit dispatches rendering back to the main thread and waits there.
     if threading.current_thread() is threading.main_thread():
-        raise RuntimeError("Print tasks from a worker thread.")
+        raise RuntimeError(
+            "print_tasks waits for rendering on the main thread; call it from a worker thread."
+        )
 
     with _PRINT_LOCK:
         printer_name = store.get_setting("printer_name")

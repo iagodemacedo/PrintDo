@@ -1,5 +1,3 @@
-"""Read Todoist tasks and projects through the Todoist API."""
-
 import json
 import os
 import re

@@ -1,5 +1,3 @@
-"""Store the Todoist API token in the macOS Keychain."""
-
 import re
 import subprocess
 from typing import Optional

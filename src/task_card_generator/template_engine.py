@@ -192,8 +192,6 @@ def generate_template_from_blocks(config):
 # ---------------------------------------------------------------------------
 
 class TemplateEngine:
-    """Render tasks into HTML using Jinja2 templates."""
-
     BUILTIN_DIR = os.path.join(os.path.dirname(__file__), "templates")
 
     def __init__(self, custom_template_path: str = None):
@@ -203,7 +201,7 @@ class TemplateEngine:
     def _custom_html_path():
         return os.path.join(CUSTOM_TEMPLATES_DIR, "custom.html")
 
-    def _template_environment(self):
+    def _load_template_environment(self):
         path = self.custom_template_path or self._custom_html_path()
         if os.path.isfile(path):
             return (
@@ -229,12 +227,7 @@ class TemplateEngine:
         return s.get("top_margin", 0), s.get("bottom_margin", 2)
 
     def render(self, task) -> str:
-        """Render a Task (or dict) into HTML.
-
-        Re-checks for custom.html each time so edits from the
-        template editor take effect without restarting.
-        """
-        env, name = self._template_environment()
+        env, name = self._load_template_environment()
         template = env.get_template(name)
         return template.render(task=task)
 
@@ -246,7 +239,7 @@ class TemplateEngine:
 
     def get_template_source(self) -> str:
         """Return the current template source for editing."""
-        env, name = self._template_environment()
+        env, name = self._load_template_environment()
         source, _, _ = env.loader.get_source(env, name)
         return source
 

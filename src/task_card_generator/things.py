@@ -1,5 +1,3 @@
-"""Read the Things 3 Today list with AppleScript."""
-
 import subprocess
 from datetime import date
 from typing import List

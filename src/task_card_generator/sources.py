@@ -1,5 +1,3 @@
-"""Task sources the user can pick in Settings."""
-
 from .keychain import read_todoist_token
 from .things import ThingsSource
 from .todoist import TodoistSource

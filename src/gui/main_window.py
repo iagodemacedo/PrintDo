@@ -169,7 +169,6 @@ class MainWindowController(AppKit.NSObject):
             Foundation.NSMakeRect(336, 10, 128, 28)
         )
         self.print_button.setTitle_("Print Selected")
-        self.print_button.setAccessibilityTitle_("Print Selected")
         self.print_button.setBezelStyle_(AppKit.NSBezelStyleRounded)
         self.print_button.setKeyEquivalent_("\r")
         self.print_button.setTarget_(self)

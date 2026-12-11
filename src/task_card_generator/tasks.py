@@ -1,5 +1,3 @@
-"""Task data shared by the sources, templates, and print history."""
-
 from dataclasses import dataclass
 from datetime import date, datetime, time, timezone
 from typing import Optional, Tuple
@@ -31,7 +29,7 @@ class Task:
 
 
 class TaskSourceError(Exception):
-    """A task source error safe to show in the UI."""
+    pass
 
 
 def format_due_date(d: date) -> str:

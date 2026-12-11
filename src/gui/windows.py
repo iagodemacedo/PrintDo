@@ -1,5 +1,3 @@
-"""Create the app's windows."""
-
 import AppKit
 
 

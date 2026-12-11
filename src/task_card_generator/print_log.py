@@ -8,8 +8,6 @@ from typing import Optional, Set
 
 
 class PrintLog:
-    """Track printed task keys and store app settings."""
-
     def __init__(self, db_path: Optional[str] = None):
         if db_path is None:
             app_support = os.path.expanduser(

@@ -1,5 +1,3 @@
-"""PrintDo task card generator."""
-
 __version__ = "2.0.0"
 
 from .tasks import Task
