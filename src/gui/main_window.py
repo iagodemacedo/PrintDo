@@ -5,12 +5,12 @@ import threading
 import AppKit
 import Foundation
 import objc
+from PyObjCTools.AppHelper import callAfter
 
 from ..task_card_generator.html_generator import create_task_image_from_html
-from ..task_card_generator.print_log import PrintLog
-from ..task_card_generator.printer import print_to_thermal_printer
-from ..task_card_generator.template_engine import TemplateEngine
-from ..task_card_generator.things3_service import Things3Service
+from ..task_card_generator.printing import print_tasks
+from ..task_card_generator.sources import source_from_settings
+from .windows import new_window
 
 
 class TaskRowView(AppKit.NSView):
@@ -68,18 +68,19 @@ class TaskRowView(AppKit.NSView):
 class MainWindowController(AppKit.NSObject):
     """Controller for the main task list window."""
 
-    def initWithServices_(self, services):
+    def initWithStore_engine_(self, store, engine):
         self = objc.super(MainWindowController, self).init()
         if self is None:
             return None
 
-        self.things3, self.template_engine, self.print_log, self.printer_name = services
+        self.store = store
+        self.engine = engine
         self.tasks = []
         self.task_rows = []
         self.previewWindows = []
 
         self._buildWindow()
-        self._doRefresh()
+        self._refresh()
         return self
 
     @objc.python_method
@@ -90,13 +91,7 @@ class MainWindowController(AppKit.NSObject):
             | AppKit.NSWindowStyleMaskResizable
             | AppKit.NSWindowStyleMaskMiniaturizable
         )
-        self.window = AppKit.NSWindow.alloc().initWithContentRect_styleMask_backing_defer_(
-            Foundation.NSMakeRect(200, 200, 480, 600),
-            style,
-            AppKit.NSBackingStoreBuffered,
-            False,
-        )
-        self.window.setTitle_("PrintDo")
+        self.window = new_window(Foundation.NSMakeRect(200, 200, 480, 600), style, "PrintDo")
         self.window.setMinSize_(Foundation.NSMakeSize(400, 400))
         self.window.center()
 
@@ -107,14 +102,14 @@ class MainWindowController(AppKit.NSObject):
         title_label.setFrame_(Foundation.NSMakeRect(16, 556, 200, 28))
         content.addSubview_(title_label)
 
-        refresh_btn = AppKit.NSButton.alloc().initWithFrame_(
+        self.refresh_button = AppKit.NSButton.alloc().initWithFrame_(
             Foundation.NSMakeRect(380, 558, 80, 28)
         )
-        refresh_btn.setTitle_("Refresh")
-        refresh_btn.setBezelStyle_(AppKit.NSBezelStyleRounded)
-        refresh_btn.setTarget_(self)
-        refresh_btn.setAction_(objc.selector(self.refreshClicked_, signature=b"v@:@"))
-        content.addSubview_(refresh_btn)
+        self.refresh_button.setTitle_("Refresh")
+        self.refresh_button.setBezelStyle_(AppKit.NSBezelStyleRounded)
+        self.refresh_button.setTarget_(self)
+        self.refresh_button.setAction_(objc.selector(self.refreshClicked_, signature=b"v@:@"))
+        content.addSubview_(self.refresh_button)
 
         self.scroll_view = AppKit.NSScrollView.alloc().initWithFrame_(
             Foundation.NSMakeRect(0, 60, 480, 490)
@@ -162,7 +157,7 @@ class MainWindowController(AppKit.NSObject):
         bottom.addSubview_(deselect_btn)
 
         preview_btn = AppKit.NSButton.alloc().initWithFrame_(
-            Foundation.NSMakeRect(290, 10, 72, 28)
+            Foundation.NSMakeRect(256, 10, 74, 28)
         )
         preview_btn.setTitle_("Preview")
         preview_btn.setBezelStyle_(AppKit.NSBezelStyleRounded)
@@ -170,22 +165,22 @@ class MainWindowController(AppKit.NSObject):
         preview_btn.setAction_(objc.selector(self.previewClicked_, signature=b"v@:@"))
         bottom.addSubview_(preview_btn)
 
-        print_btn = AppKit.NSButton.alloc().initWithFrame_(
-            Foundation.NSMakeRect(368, 10, 96, 28)
+        self.print_button = AppKit.NSButton.alloc().initWithFrame_(
+            Foundation.NSMakeRect(336, 10, 128, 28)
         )
-        print_btn.setTitle_("Print Selected")
-        print_btn.setBezelStyle_(AppKit.NSBezelStyleRounded)
-        print_btn.setKeyEquivalent_("\r")
-        print_btn.setTarget_(self)
-        print_btn.setAction_(objc.selector(self.printClicked_, signature=b"v@:@"))
-        bottom.addSubview_(print_btn)
+        self.print_button.setTitle_("Print Selected")
+        self.print_button.setBezelStyle_(AppKit.NSBezelStyleRounded)
+        self.print_button.setKeyEquivalent_("\r")
+        self.print_button.setTarget_(self)
+        self.print_button.setAction_(objc.selector(self.printClicked_, signature=b"v@:@"))
+        bottom.addSubview_(self.print_button)
 
         content.addSubview_(bottom)
 
     # --- ObjC action selectors (one argument: sender) ---
 
     def refreshClicked_(self, sender):
-        self._doRefresh()
+        self._refresh()
 
     def selectAllClicked_(self, sender):
         for row in self.task_rows:
@@ -201,8 +196,9 @@ class MainWindowController(AppKit.NSObject):
             self.statusLabel.setStringValue_("No tasks selected.")
             return
         self.statusLabel.setStringValue_(f"Printing {len(selected)} tasks...")
+        self._set_busy(True)
         threading.Thread(
-            target=self._doPrint, args=(selected,), daemon=True
+            target=self._print_selected, args=(selected,), daemon=True
         ).start()
 
     def previewClicked_(self, sender):
@@ -227,13 +223,11 @@ class MainWindowController(AppKit.NSObject):
         style = (
             AppKit.NSWindowStyleMaskTitled | AppKit.NSWindowStyleMaskClosable
         )
-        preview_win = AppKit.NSWindow.alloc().initWithContentRect_styleMask_backing_defer_(
+        preview_win = new_window(
             Foundation.NSMakeRect(300, 200, size.width + 32, size.height + 32),
             style,
-            AppKit.NSBackingStoreBuffered,
-            False,
+            "Print Preview",
         )
-        preview_win.setTitle_("Print Preview")
         preview_win.center()
 
         img_view = AppKit.NSImageView.alloc().initWithFrame_(
@@ -250,87 +244,80 @@ class MainWindowController(AppKit.NSObject):
     # --- Python-only methods (not ObjC selectors) ---
 
     @objc.python_method
-    def _doRefresh(self):
+    def _set_busy(self, busy):
+        self.refresh_button.setEnabled_(not busy)
+        self.print_button.setEnabled_(not busy)
+
+    @objc.python_method
+    def _refresh(self):
+        self._set_busy(True)
+        self.statusLabel.setStringValue_("Loading tasks…")
+        self.tasks = []
+        self._rebuild_rows(set())
+        threading.Thread(target=self._load_tasks, daemon=True).start()
+
+    @objc.python_method
+    def _load_tasks(self):
+        try:
+            source = source_from_settings(self.store)
+            tasks = source.today()
+            printed_keys = self.store.get_printed_keys()
+            status = f"{len(tasks)} tasks loaded from {source.label}" if tasks else "No tasks in Today."
+        except Exception as error:
+            tasks, printed_keys, status = [], set(), f"Error: {error}"
+        callAfter(self._show_tasks, tasks, printed_keys, status)
+
+    @objc.python_method
+    def _show_tasks(self, tasks, printed_keys, status):
+        self.tasks = tasks
+        self._rebuild_rows(printed_keys)
+        self.statusLabel.setStringValue_(status)
+        self._set_busy(False)
+
+    @objc.python_method
+    def _rebuild_rows(self, printed_keys):
         for row in self.task_rows:
             row.removeFromSuperview()
         self.task_rows.clear()
 
-        try:
-            self.tasks = self.things3.get_today_tasks()
-        except RuntimeError as e:
-            self.statusLabel.setStringValue_(f"Error: {e}")
-            return
-
-        if not self.tasks:
-            self.statusLabel.setStringValue_("No tasks in Today.")
-            self.list_view.setFrameSize_(Foundation.NSMakeSize(480, 490))
-            return
-
-        printed_ids = self.print_log.get_printed_ids()
-        total_height = len(self.tasks) * 52
-        self.list_view.setFrameSize_(
-            Foundation.NSMakeSize(480, max(total_height, 490))
-        )
+        height = max(len(self.tasks) * 52, 490)
+        self.list_view.setFrameSize_(Foundation.NSMakeSize(480, height))
 
         for i, task in enumerate(self.tasks):
-            y = total_height - (i + 1) * 52
+            y = height - (i + 1) * 52
             row = TaskRowView.alloc().initWithTask_printed_(
-                task, task.id in printed_ids
+                task, task.key in printed_keys
             )
             row.setFrame_(Foundation.NSMakeRect(0, y, 460, 52))
             self.list_view.addSubview_(row)
             self.task_rows.append(row)
-
-        self.statusLabel.setStringValue_(f"{len(self.tasks)} tasks loaded")
 
     @objc.python_method
     def _getSelectedTasks(self):
         return [row.task for row in self.task_rows if row.isChecked()]
 
     @objc.python_method
-    def _doPrint(self, tasks):
-        import time
+    def _print_selected(self, tasks):
+        try:
+            summary = print_tasks(tasks, self.store, self.engine).summary
+            printed_keys = self.store.get_printed_keys()
+        except Exception as error:
+            summary, printed_keys = f"Error: {error}", None
+        callAfter(self._finish_print, summary, printed_keys)
 
-        count = 0
-        errors = []
-        width = self.template_engine.get_render_width()
-        scale = self.template_engine.get_print_scale()
-        top_m, bot_m = self.template_engine.get_margins()
-        for task in tasks:
-            try:
-                html = self.template_engine.render(task)
-                image_path = create_task_image_from_html(html, width=width, scale=scale)
-                if image_path:
-                    print_to_thermal_printer(
-                        image_path, self.printer_name,
-                        top_margin=top_m, bottom_margin=bot_m,
-                    )
-                    self.print_log.mark_printed(task.id, task.name)
-                    count += 1
-                    # Give the printer time to process before next job
-                    if count < len(tasks):
-                        time.sleep(2)
-            except Exception as e:
-                errors.append(f"{task.name}: {e}")
-
-        if errors:
-            msg = f"Printed {count}/{len(tasks)}. Errors: {'; '.join(errors)}"
-        else:
-            msg = f"Printed {count} tasks."
-
-        self.performSelectorOnMainThread_withObject_waitUntilDone_(
-            "setStatusText:", msg, False
-        )
-        self.performSelectorOnMainThread_withObject_waitUntilDone_(
-            "refreshClicked:", None, False
-        )
+    @objc.python_method
+    def _finish_print(self, summary, printed_keys):
+        if printed_keys is not None:
+            self._rebuild_rows(printed_keys)
+        self.statusLabel.setStringValue_(summary)
+        self._set_busy(False)
 
     @objc.python_method
     def _doPreview(self, task):
         try:
-            width = self.template_engine.get_render_width()
-            scale = self.template_engine.get_print_scale()
-            html = self.template_engine.render(task)
+            width = self.engine.get_render_width()
+            scale = self.engine.get_print_scale()
+            html = self.engine.render(task)
             image_path = create_task_image_from_html(html, width=width, scale=scale)
             if image_path:
                 self.performSelectorOnMainThread_withObject_waitUntilDone_(
@@ -347,10 +334,8 @@ class MainWindowController(AppKit.NSObject):
         AppKit.NSApp.activateIgnoringOtherApps_(True)
 
 
-def open_main_window(things3, template_engine, print_log, printer_name):
+def open_main_window(store, engine):
     """Open the main window. Must be called on the main thread."""
-    controller = MainWindowController.alloc().initWithServices_(
-        (things3, template_engine, print_log, printer_name)
-    )
+    controller = MainWindowController.alloc().initWithStore_engine_(store, engine)
     controller.show()
     return controller

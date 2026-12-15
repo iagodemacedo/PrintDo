@@ -1,0 +1,44 @@
+from dataclasses import dataclass
+from datetime import date, datetime, time, timezone
+from typing import Optional, Tuple
+
+from Foundation import (
+    NSDate,
+    NSDateFormatter,
+    NSDateFormatterFullStyle,
+    NSDateFormatterNoStyle,
+    NSLocale,
+    NSTimeZone,
+)
+from objc import autorelease_pool
+
+
+@dataclass(frozen=True)
+class Task:
+    source: str
+    id: str
+    name: str
+    notes: str = ""
+    due_date: Optional[str] = None
+    tags: Tuple[str, ...] = ()
+    project: Optional[str] = None
+
+    @property
+    def key(self) -> str:
+        return f"{self.source}:{self.id}"
+
+
+class TaskSourceError(Exception):
+    pass
+
+
+def format_due_date(d: date) -> str:
+    timestamp = datetime.combine(d, time.min, tzinfo=timezone.utc).timestamp()
+    with autorelease_pool():
+        formatter = NSDateFormatter.alloc().init()
+        formatter.setLocale_(NSLocale.currentLocale())
+        formatter.setTimeZone_(NSTimeZone.timeZoneForSecondsFromGMT_(0))
+        formatter.setDateStyle_(NSDateFormatterFullStyle)
+        formatter.setTimeStyle_(NSDateFormatterNoStyle)
+        return formatter.stringFromDate_(NSDate.dateWithTimeIntervalSince1970_(timestamp))
+

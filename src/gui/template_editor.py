@@ -3,6 +3,7 @@
 import json
 import os
 import threading
+from datetime import date
 
 import AppKit
 import Foundation
@@ -11,22 +12,23 @@ import objc
 
 from ..task_card_generator.config import CUSTOM_TEMPLATES_DIR
 from ..task_card_generator.html_generator import create_task_image_from_html
+from ..task_card_generator.tasks import Task, format_due_date
 from ..task_card_generator.template_engine import (
     TemplateEngine,
     generate_template_from_blocks,
     get_default_blocks_config,
 )
-from ..task_card_generator.things3_service import Things3Task
 from .editor_page import EDITOR_HTML
+from .windows import new_window
 
-SAMPLE_TASK = Things3Task(
+SAMPLE_TASK = Task(
+    source="sample",
     id="sample",
     name="Review Q1 Report",
     notes="Check revenue numbers and update projections for the board meeting.",
-    due_date="February 15, 2025",
-    tags=["work", "urgent"],
+    due_date=format_due_date(date(2025, 2, 15)),
+    tags=("work", "urgent"),
     project="Quarterly Review",
-    status="open",
 )
 
 
@@ -59,15 +61,9 @@ class TemplateEditorController(AppKit.NSObject):
             | AppKit.NSWindowStyleMaskClosable
             | AppKit.NSWindowStyleMaskResizable
         )
-        self.window = (
-            AppKit.NSWindow.alloc().initWithContentRect_styleMask_backing_defer_(
-                Foundation.NSMakeRect(100, 100, 860, 600),
-                style,
-                AppKit.NSBackingStoreBuffered,
-                False,
-            )
+        self.window = new_window(
+            Foundation.NSMakeRect(100, 100, 860, 600), style, "PrintDo - Template Editor"
         )
-        self.window.setTitle_("PrintDo - Template Editor")
         self.window.setMinSize_(Foundation.NSMakeSize(700, 450))
         self.window.center()
 
